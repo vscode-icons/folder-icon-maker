@@ -36,7 +36,7 @@
             class="brand-folder"
             d="M27.5 5.5h-9.3l-2.1 4.2H4.4v16.8h25.2v-21zm0 4.2h-8.2l1.1-2.1h7.1z"
           />
-          <rect class="brand-guide" x="10" y="10" width="21" height="21" />
+          <rect class="brand-guide" x="9" y="9" width="21" height="21" />
         </svg>
         <span>vscode-icons folder maker</span>
       </div>
@@ -180,24 +180,42 @@
             />
             <image id="specImg" width="32" height="32" />
             <g class="guides">
-              <rect id="miniBox" x="10" y="10" width="21" height="21" />
-              <circle id="specCircle" cx="20.5" cy="20.5" r="10.5" />
-              <path id="specCross" d="M19.5 20.5h2m-1-1v2" />
+              <rect class="limit" x="2" y="7" width="28" height="23" />
+              <rect id="miniBox" x="9" y="9" width="21" height="21" />
+              <ellipse
+                id="specCircle"
+                cx="19.5"
+                cy="19.5"
+                rx="10.5"
+                ry="10.5"
+              />
+              <path id="specCross" d="M18.5 19.5h2m-1-1v2" />
             </g>
           </svg>
         </div>
         <figcaption>
           <code id="specName">No folder yet</code>
           <div class="ctl">
-            <label for="size">Size</label
+            <label for="width">Width</label
             ><input
               type="range"
-              id="size"
+              id="width"
               min="12"
               max="26"
               step="0.5"
               value="21"
-            /><output id="sizeOut">21</output>
+            /><output id="widthOut">21</output>
+          </div>
+          <div class="ctl">
+            <label for="height">Height</label
+            ><input
+              type="range"
+              id="height"
+              min="12"
+              max="26"
+              step="0.5"
+              value="21"
+            /><output id="heightOut">21</output>
           </div>
           <div class="ctl">
             <label for="cx">Center x</label
@@ -207,8 +225,8 @@
               min="14"
               max="22"
               step="0.5"
-              value="20.5"
-            /><output id="cxOut">20.5</output>
+              value="19.5"
+            /><output id="cxOut">19.5</output>
           </div>
           <div class="ctl">
             <label for="cy">Center y</label
@@ -218,8 +236,8 @@
               min="14"
               max="22"
               step="0.5"
-              value="20.5"
-            /><output id="cyOut">20.5</output>
+              value="19.5"
+            /><output id="cyOut">19.5</output>
           </div>
           <div class="ctl">
             <label for="align">Align</label
@@ -229,8 +247,9 @@
             </select>
           </div>
           <p class="hint">
-            The default 21×21 box from 10 to 31 is where vscode-icons puts
-            folder badges.
+            The default 21×21 box from 9 to 30 keeps the badge 2px in from the
+            right and bottom edges. The dotted box is the largest overlay
+            vscode-icons allows (28×23).
             <button type="button" class="linkbtn" id="resetPlace">
               Reset to default
             </button>

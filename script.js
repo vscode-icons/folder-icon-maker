@@ -36,9 +36,10 @@
 
   const state = {
     icons: [],
-    size: 21,
-    cx: 20.5,
-    cy: 20.5,
+    width: 21,
+    height: 21,
+    cx: 19.5,
+    cy: 19.5,
     align: 'br',
     zoom: false,
     specOpen: false,
@@ -1423,13 +1424,14 @@
   // ---------- building ----------
   function badgeMarkup(icon) {
     const b = icon.fit === 'viewBox' ? icon.vb : icon.contentBox || icon.vb;
-    const S = state.size,
-      sc = S / Math.max(b[2], b[3]);
+    const W = state.width,
+      H = state.height,
+      sc = Math.min(W / b[2], H / b[3]);
     const w = b[2] * sc,
       h = b[3] * sc;
-    // bottom-right: artwork that isn't square hugs the box's right and bottom edges, like the built-in badges
-    const x = state.align === 'br' ? state.cx + S / 2 - w : state.cx - w / 2;
-    const y = state.align === 'br' ? state.cy + S / 2 - h : state.cy - h / 2;
+    // bottom-right: artwork that doesn't match the box's shape hugs its right and bottom edges, like the built-in badges
+    const x = state.align === 'br' ? state.cx + W / 2 - w : state.cx - w / 2;
+    const y = state.align === 'br' ? state.cy + H / 2 - h : state.cy - h / 2;
     const m = [sc, 0, 0, sc, x - b[0] * sc, y - b[1] * sc];
     const attrs = Object.entries(icon.rootAttrs)
       .map(([k, v]) => ` ${k}="${esc(v)}"`)
@@ -1753,24 +1755,26 @@
   });
 
   // placement controls
+  const PLACE_KEYS = ['width', 'height', 'cx', 'cy'];
   const syncPlace = () => {
-    ['size', 'cx', 'cy'].forEach(k => {
+    PLACE_KEYS.forEach(k => {
       $(k).value = state[k];
       $(k + 'Out').textContent = state[k];
     });
     const r = $('miniBox');
-    r.setAttribute('x', state.cx - state.size / 2);
-    r.setAttribute('y', state.cy - state.size / 2);
-    r.setAttribute('width', state.size);
-    r.setAttribute('height', state.size);
+    r.setAttribute('x', state.cx - state.width / 2);
+    r.setAttribute('y', state.cy - state.height / 2);
+    r.setAttribute('width', state.width);
+    r.setAttribute('height', state.height);
     const c = $('specCircle');
     c.setAttribute('cx', state.cx);
     c.setAttribute('cy', state.cy);
-    c.setAttribute('r', state.size / 2);
+    c.setAttribute('rx', state.width / 2);
+    c.setAttribute('ry', state.height / 2);
     $('specCross').setAttribute('d', `M${state.cx - 1} ${state.cy}h2m-1-1v2`);
   };
   let placeT;
-  ['size', 'cx', 'cy'].forEach(k =>
+  PLACE_KEYS.forEach(k =>
     $(k).addEventListener('input', e => {
       state[k] = +e.target.value;
       syncPlace();
@@ -1779,7 +1783,13 @@
     }),
   );
   $('resetPlace').addEventListener('click', () => {
-    Object.assign(state, { size: 21, cx: 20.5, cy: 20.5, align: 'br' });
+    Object.assign(state, {
+      width: 21,
+      height: 21,
+      cx: 19.5,
+      cy: 19.5,
+      align: 'br',
+    });
     $('align').value = 'br';
     syncPlace();
     render();
