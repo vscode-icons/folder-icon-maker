@@ -36,15 +36,23 @@
 
   const state = {
     icons: [],
-    width: 21,
-    height: 21,
-    cx: 19.5,
-    cy: 19.5,
+    width: 20,
+    height: 20,
     align: 'br',
     zoom: false,
     specOpen: false,
   };
   let uid = 0;
+  // The badge box is pinned to the folder's bottom-right corner: its right and bottom edges stay at 30
+  // (2px in from the 32px edge), so resizing grows it up and to the left without moving it.
+  const BOX_RIGHT = 30,
+    BOX_BOTTOM = 30;
+  // the most room vscode-icons allows between the overlay's artwork and the right and bottom edges (2px + tolerance)
+  const OVERLAY_MAX_MARGIN = { right: 4, bottom: 6 };
+  const boxCenter = () => ({
+    cx: BOX_RIGHT - state.width / 2,
+    cy: BOX_BOTTOM - state.height / 2,
+  });
   const $ = id => document.getElementById(id);
   const fmt = n => String(+(+n).toFixed(3));
 
@@ -1430,8 +1438,16 @@
     const w = b[2] * sc,
       h = b[3] * sc;
     // bottom-right: artwork that doesn't match the box's shape hugs its right and bottom edges, like the built-in badges
-    const x = state.align === 'br' ? state.cx + W / 2 - w : state.cx - w / 2;
-    const y = state.align === 'br' ? state.cy + H / 2 - h : state.cy - h / 2;
+    const { cx, cy } = boxCenter();
+    let x = state.align === 'br' ? BOX_RIGHT - w : cx - w / 2;
+    let y = state.align === 'br' ? BOX_BOTTOM - h : cy - h / 2;
+    // vscode-icons' folder-icon-overlay-position rule measures the drawn artwork, not the box: centering it,
+    // or padding inside its viewBox, can leave it too far from the right or bottom edge, so it is moved back in
+    const art = icon.contentBox || b;
+    const artRight = x + (art[0] + art[2] - b[0]) * sc,
+      artBottom = y + (art[1] + art[3] - b[1]) * sc;
+    x += Math.max(0, 32 - OVERLAY_MAX_MARGIN.right - artRight);
+    y += Math.max(0, 32 - OVERLAY_MAX_MARGIN.bottom - artBottom);
     const m = [sc, 0, 0, sc, x - b[0] * sc, y - b[1] * sc];
     const attrs = Object.entries(icon.rootAttrs)
       .map(([k, v]) => ` ${k}="${esc(v)}"`)
@@ -1755,23 +1771,24 @@
   });
 
   // placement controls
-  const PLACE_KEYS = ['width', 'height', 'cx', 'cy'];
+  const PLACE_KEYS = ['width', 'height'];
   const syncPlace = () => {
     PLACE_KEYS.forEach(k => {
       $(k).value = state[k];
       $(k + 'Out').textContent = state[k];
     });
+    const { cx, cy } = boxCenter();
     const r = $('miniBox');
-    r.setAttribute('x', state.cx - state.width / 2);
-    r.setAttribute('y', state.cy - state.height / 2);
+    r.setAttribute('x', BOX_RIGHT - state.width);
+    r.setAttribute('y', BOX_BOTTOM - state.height);
     r.setAttribute('width', state.width);
     r.setAttribute('height', state.height);
     const c = $('specCircle');
-    c.setAttribute('cx', state.cx);
-    c.setAttribute('cy', state.cy);
+    c.setAttribute('cx', cx);
+    c.setAttribute('cy', cy);
     c.setAttribute('rx', state.width / 2);
     c.setAttribute('ry', state.height / 2);
-    $('specCross').setAttribute('d', `M${state.cx - 1} ${state.cy}h2m-1-1v2`);
+    $('specCross').setAttribute('d', `M${cx - 1} ${cy}h2m-1-1v2`);
   };
   let placeT;
   PLACE_KEYS.forEach(k =>
@@ -1784,10 +1801,8 @@
   );
   $('resetPlace').addEventListener('click', () => {
     Object.assign(state, {
-      width: 21,
-      height: 21,
-      cx: 19.5,
-      cy: 19.5,
+      width: 20,
+      height: 20,
       align: 'br',
     });
     $('align').value = 'br';

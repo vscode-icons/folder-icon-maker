@@ -181,15 +181,15 @@
             <image id="specImg" width="32" height="32" />
             <g class="guides">
               <rect class="limit" x="2" y="7" width="28" height="23" />
-              <rect id="miniBox" x="9" y="9" width="21" height="21" />
+              <rect id="miniBox" x="10" y="10" width="20" height="20" />
               <ellipse
                 id="specCircle"
-                cx="19.5"
-                cy="19.5"
-                rx="10.5"
-                ry="10.5"
+                cx="20"
+                cy="20"
+                rx="10"
+                ry="10"
               />
-              <path id="specCross" d="M18.5 19.5h2m-1-1v2" />
+              <path id="specCross" d="M19 20h2m-1-1v2" />
             </g>
           </svg>
         </div>
@@ -203,8 +203,8 @@
               min="12"
               max="28"
               step="0.5"
-              value="21"
-            /><output id="widthOut">21</output>
+              value="20"
+            /><output id="widthOut">20</output>
           </div>
           <div class="ctl">
             <label for="height">Height</label
@@ -214,30 +214,8 @@
               min="12"
               max="23"
               step="0.5"
-              value="21"
-            /><output id="heightOut">21</output>
-          </div>
-          <div class="ctl">
-            <label for="cx">Center x</label
-            ><input
-              type="range"
-              id="cx"
-              min="14"
-              max="22"
-              step="0.5"
-              value="19.5"
-            /><output id="cxOut">19.5</output>
-          </div>
-          <div class="ctl">
-            <label for="cy">Center y</label
-            ><input
-              type="range"
-              id="cy"
-              min="14"
-              max="22"
-              step="0.5"
-              value="19.5"
-            /><output id="cyOut">19.5</output>
+              value="20"
+            /><output id="heightOut">20</output>
           </div>
           <div class="ctl">
             <label for="align">Align</label
@@ -247,8 +225,9 @@
             </select>
           </div>
           <p class="hint">
-            The default 21×21 box from 9 to 30 keeps the badge 2px in from the
-            right and bottom edges. The dotted box is the largest overlay
+            The box's right and bottom edges stay at 30, 2px in from the
+            folder's edges, so resizing grows it up and to the left. The default
+            box is 20×20, from 10 to 30. The dotted box is the largest overlay
             vscode-icons allows (28×23).
             <button type="button" class="linkbtn" id="resetPlace">
               Reset to default
